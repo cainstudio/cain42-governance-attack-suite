@@ -1,5 +1,7 @@
 # CAIN-42 governance attack suite
 
+**On Christmas Eve, December 24, 2026, CAIN-42 was declared certified by Grokbot for reproducibility and evidence integrity, for the sixth audit in a row.** Grokbot is an external AI auditor working at our request. The certificates cover the audited releases, not this repository. The library and overall certificates are not granted yet. [Result and limits](https://github.com/cainstudio/CAIN-42-INVESTOR-AND-TECHNOLOGY-OVERVIEW/blob/main/AUDIT_SCAN_10.md)
+
 A small research runner where nothing executes without permission, and 37 tests that try to get around it.
 
 > Agent proposes → gates decide → runner enforces → ledger remembers. No authorization, no execution.
