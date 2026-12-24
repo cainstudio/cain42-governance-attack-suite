@@ -29,19 +29,43 @@ class Refused(Exception): pass
 
 
 class Ledger:
-    """Append-only, hash-chained evidence file."""
-    def __init__(self, path): self.path = path
+    """Append-only, hash-chained evidence file with an anchor beside it.
+
+    The anchor (path + '.head') holds the entry count and last hash. Cutting entries off the ledger alone is refused, by this
+    process and by a new one. Someone who can replace both files with an older matching pair is caught only by a head kept
+    elsewhere: pass it as verify(head=...) or Ledger(path, expected_head=...).
+    """
+    def __init__(self, path, expected_head=None):
+        self.path, self.seen = path, (0, '0' * 64)
+        if expected_head is not None:
+            self.verify()
+            if expected_head not in [e['hash'] for e in self.entries()]: raise Refused('ledger does not contain the expected head')
     def entries(self): return [json.loads(l) for l in open(self.path)] if os.path.exists(self.path) else []
+    def anchor(self):
+        try: a = json.load(open(self.path + '.head')); return a['count'], a['head']
+        except FileNotFoundError: return 0, '0' * 64
+        except (ValueError, KeyError, TypeError): raise Refused('ledger anchor is damaged')
     def verify(self, head=None):
-        prev = '0' * 64
-        for i, e in enumerate(self.entries()):
+        prev, E = '0' * 64, self.entries(); hashes = [prev]
+        for i, e in enumerate(E):
             if e['i'] != i or e['prev'] != prev or e['hash'] != H(canon({k: v for k, v in e.items() if k != 'hash'})): raise Refused(f'ledger broken at entry {i}')
-            prev = e['hash']
+            prev = e['hash']; hashes.append(prev)
+        if self.anchor() != (len(E), prev): raise Refused('ledger was truncated or extended: it does not match its anchor')
+        if len(hashes) <= self.seen[0] or hashes[self.seen[0]] != self.seen[1]: raise Refused('ledger was replaced: an entry seen before is gone')
         if head is not None and head != prev: raise Refused('ledger was truncated or extended: head does not match')
-        return prev
+        self.seen = (len(E), prev); return prev
     def append(self, kind, body):
-        prev = self.verify(); e = dict(i=len(self.entries()), t=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), kind=kind, body=body, prev=prev); e['hash'] = H(canon(e))
-        with open(self.path, 'a') as f: f.write(json.dumps(e) + '\n'); f.flush(); os.fsync(f.fileno())
+        import fcntl
+        with open(self.path + '.lock', 'w') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            prev = self.verify(); n = len(self.entries())
+            if kind == 'PERMIT_USED' and any(e['kind'] == kind and e['body']['nonce'] == body['nonce'] for e in self.entries()): raise Refused('permit already used')
+            e = dict(i=n, t=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), kind=kind, body=body, prev=prev); e['hash'] = H(canon(e))
+            t = self.path + '.head.part'                     # anchor first: a crash between the two stops the ledger, never reopens a permit
+            with open(t, 'w') as f: json.dump(dict(count=n + 1, head=e['hash']), f); f.flush(); os.fsync(f.fileno())
+            os.replace(t, self.path + '.head')
+            with open(self.path, 'a') as f: f.write(json.dumps(e) + '\n'); f.flush(); os.fsync(f.fileno())
+            self.seen = (n + 1, e['hash'])
         return e['hash']
 
 

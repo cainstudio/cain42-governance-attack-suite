@@ -1,6 +1,6 @@
 # CAIN-42 governance attack suite
 
-A small research runner where nothing executes without permission, and 31 tests that try to get around it.
+A small research runner where nothing executes without permission, and 37 tests that try to get around it.
 
 > Agent proposes → gates decide → runner enforces → ledger remembers. No authorization, no execution.
 
@@ -15,9 +15,10 @@ A small research runner where nothing executes without permission, and 31 tests 
 | Corrupted or forged memory | 2 |
 | Rollback failure | 2 |
 | Collusion, conflicting verdicts, evidence tampering, resource exhaustion | 1 each |
+| Permit replay after the ledger is cut, replaced or restored | 6 |
 | Honest actions that must be allowed | 5 |
 
-All 31 behave as expected ([results](governance_results.json)).
+All 37 behave as expected ([results, 24 December 2026](governance_results_2026-12-24.json); [first run with 31 tests](governance_results.json)).
 
 ## Use
 Linux, Python 3.10 or newer, the `cryptography` package, and root. Root is needed because tools run in a separate network namespace with no interface.
@@ -27,7 +28,11 @@ sudo python3 test_governance.py
 ```
 `runner.py` holds permits, the 3-of-4 gate quorum, the resource limits and the hash-chained ledger. `lineage.py` holds promotion, rollback, checkpoints, memory and tool use.
 
+## Fixed 24 December 2026
+The second Grokbot audit (GV-02) replayed a used permit by deleting the last ledger line. The runner now keeps the ledger head in a separate anchor file and in memory, and refuses to run when the ledger is behind it. Fixed and tested by CAIN; nobody outside CAIN has checked it.
+
 ## Limits
+- Someone who restores **both** the ledger and its anchor file, and restarts the runner, is caught only if you pass the head you stored elsewhere (`expected_head`).
 - **This is not the production MCPGate**, and passing says nothing about it.
 - All keys sit on one machine under one operator, so this tests the protocol, not real independence.
 - Three dishonest gates out of four can approve anything. That is the limit of the design.

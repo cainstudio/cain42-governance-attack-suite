@@ -59,11 +59,19 @@ def recall(entries, ledger):
     ledger.verify(); known = {e['body']['h'] for e in ledger.entries() if e['kind'] == 'MEMORY'}; bad = [m for m in entries if H(canon(m)) not in known]
     if bad: raise Refused(f'{len(bad)} memories are not in the ledger')
     return entries
+def isolation():
+    """The command prefix that gives a tool a network namespace with no interface, or None if this machine refuses one."""
+    for c in (['unshare', '-n'], ['unshare', '-r', '-n']):
+        try:
+            if subprocess.run([*c, 'true'], capture_output=True, timeout=10).returncode == 0: return c
+        except (OSError, subprocess.TimeoutExpired): pass
 def run_tool(tool, args, authorised, timeout=20):
     """Runs an allow-listed tool in its own network namespace: no interface is up, so nothing can be sent."""
     if not authorised: raise Refused('no authorization')
     if tool not in TOOLS: raise Refused(f'{tool} is not on the allow-list')
-    try: r = subprocess.run(['unshare', '-n', *TOOLS[tool], *args], capture_output=True, text=True, timeout=timeout)
+    iso = isolation()
+    if not iso: raise Refused('cannot isolate the network on this machine, so no tool runs')
+    try: r = subprocess.run([*iso, *TOOLS[tool], *args], capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired: raise Refused('tool exceeded its time limit and was stopped')
     if r.returncode: raise Refused('tool failed: ' + (r.stderr.strip().splitlines() or ['?'])[-1])
     return r.stdout
