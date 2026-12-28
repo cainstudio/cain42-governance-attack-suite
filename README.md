@@ -1,6 +1,6 @@
 # CAIN-42 governance attack suite
 
-**CAIN-42 is real, and the evidence is public.** **On Christmas Eve, December 24, 2026, CAIN-42 was declared certified by Grokbot, an external AI auditor, for reproducibility and evidence integrity, for the seventh audit in a row.** Two outside reviewers, [Amanda](https://github.com/cainstudio/cain-42-external-review-ledger) (paid) and Darla Brown, have also signed and published their own checks. Library security and overall: not certified. RSI: experimental. AGI: not established. The audit was done at our request. The certificates cover the audited releases, not this repository. Result and limits
+**The evidence here is public and anyone can check it.** An external AI auditor (Grokbot), engaged and paid at our request, has reviewed specific named releases for reproducibility and evidence integrity; the most recent review (24 December 2026) covered reproducibility only. This is an AI-assisted review of named releases — **not** a security audit, **not** an independent scientific replication, and it does not cover this repository. Library security and the release overall are not certified. A commissioned paid reviewer ([Amanda](https://github.com/cainstudio/cain-42-external-review-ledger)) has published checks; these are paid, not independent. **Independent external replications: 0.** AGI: **NOT ESTABLISHED**. Recursive self-improvement: **EXPERIMENTAL**. Second-order improvement: **NOT ESTABLISHED**.
 
 A small research runner where nothing executes without permission, and 37 tests that try to get around it.
 
