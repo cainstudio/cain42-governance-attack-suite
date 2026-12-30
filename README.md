@@ -1,6 +1,6 @@
 # CAIN-42 governance attack suite
 
-**CAIN-42's published numbers and test suites reproduce.** That is the finding of Scan 15 by Grokbot, an external AI auditor commissioned by us, on December 28, 2026. Overall verdict: **QUALIFIED**. Recursive self-improvement is not shown, and the engine, approval gate and firewall are private, so they were not tested. Library security and the overall release are not certified. Earlier certificates apply only to the releases audited at the time. RSI: experimental. AGI: not established. **Signed verifications: 3** (Amanda, paid review; Darla Brown, [signed engine run](https://zenodo.org/records/25246277), run output not public; Grokbot, commissioned AI audit). These checks were paid, commissioned or self-declared as unaffiliated, so they are counted separately from independent scientific replications, which remain 0. This is an AI-assisted review, **not** an independent scientific replication. A commissioned paid reviewer ([Amanda](https://github.com/cainstudio/cain-42-external-review-ledger)) has published checks; these are paid, not independent. Second-order improvement: **NOT ESTABLISHED**.
+**CAIN-42's published numbers and test suites reproduce.** That is the finding of [Scan 16](https://github.com/cainstudio/cain-42-public-evidence#external-ai-audit-scan-16-28-december-2026) by Grokbot, an external AI auditor commissioned by us, on December 28, 2026. Overall verdict: **QUALIFIED**, not a PASS. Recursive self-improvement is not shown, and the engine, approval gate and firewall are private, so they were not tested. Library security and the overall release are not certified. Earlier certificates apply only to the releases audited at the time. RSI: experimental. AGI: not established. **Signed verifications: 3** (Amanda, paid review; Darla Brown, [signed engine run](https://zenodo.org/records/25246277), run output not public; Grokbot, commissioned AI audit). These checks were paid, commissioned or self-declared as unaffiliated, so they are counted separately from independent scientific replications, which remain 0. This is an AI-assisted review, **not** an independent scientific replication. A commissioned paid reviewer ([Amanda](https://github.com/cainstudio/cain-42-external-review-ledger)) has published checks; these are paid, not independent. Second-order improvement: **NOT ESTABLISHED**.
 
 A small research runner where nothing executes without permission, and 37 tests that try to get around it.
 
@@ -40,7 +40,7 @@ The second Grokbot audit (GV-02) replayed a used permit by deleting the last led
 - Three dishonest gates out of four can approve anything. That is the limit of the design.
 - Tools have no network, but they can still read and write local files.
 - We wrote both the controls and the attacks. No outside security review has been done.
-- [V8](https://github.com/cainstudio/cain42-superorganism-v8-autonomous-scientific-evolution)'s experiments were not run through this runner.
+- V8's experiments (private repository) were not run through this runner.
 
 AGI: NOT ESTABLISHED · RSI: EXPERIMENTAL · LEVEL E: NOT ESTABLISHED · External verification of this repository: open
 
